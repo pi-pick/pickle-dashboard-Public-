@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b12">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="비서실 현황판">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="자동화 채널별 진행 상태와 건수만 표시하는 개인용 현황판">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>비서실 현황판</title>
+<style>
+:root{
+  --bg:#070b12;--bg-soft:#0d141f;--card:#121b28;--card2:#16202f;
+  --line:#223046;--text:#eaf0f8;--muted:#8fa0b8;--dim:#64748b;
+  --mint:#5eead4;--sky:#7dd3fc;--lilac:#c4b5fd;
+  --ok:#34d399;--wait:#fbbf24;--bad:#fb7185;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:
+    radial-gradient(1200px 500px at 50% -220px,rgba(94,234,212,.16),transparent 70%),
+    radial-gradient(900px 400px at 90% 0,rgba(125,211,252,.10),transparent 65%),
+    var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
+  font-size:16px;line-height:1.45;letter-spacing:-.01em;
+  padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 28px);
+  min-height:100vh;
+}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 0 14px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(94,234,212,.14)}
+.brand h1{font-size:21px;font-weight:800;margin:0;letter-spacing:-.02em}
+.stamp{text-align:right;font-size:11.5px;color:var(--muted);line-height:1.35}
+.stamp b{display:block;color:var(--text);font-weight:600;font-size:12.5px}
+.reload{margin-top:5px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);
+  font-size:11px;padding:4px 9px;border-radius:999px;font-family:inherit}
+h2.sec{font-size:12px;letter-spacing:.12em;color:var(--dim);font-weight:700;margin:22px 4px 9px;text-transform:uppercase}
+
+.hero{display:grid;gap:10px}
+.hero-main{
+  position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;
+  background:linear-gradient(145deg,#17283a 0%,#101a27 55%,#0d1520 100%);
+  border:1px solid var(--line);
+}
+.hero-main:after{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;
+  background:radial-gradient(circle,rgba(94,234,212,.20),transparent 65%)}
+.hero-main .k{font-size:12.5px;color:var(--muted);font-weight:600}
+.hero-main .v{font-size:46px;font-weight:800;line-height:1.05;margin:2px 0 0;letter-spacing:-.03em}
+.hero-main .v span{font-size:24px;color:var(--dim);font-weight:700;margin-left:2px}
+.hero-main .n{font-size:13px;color:var(--mint);font-weight:600;margin-top:4px}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--sky))}
+.hero-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.tile .v{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.tile .v small{font-size:12px;color:var(--dim);font-weight:600;margin-left:2px}
+.tile .k{font-size:12px;color:var(--muted);margin-top:1px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 15px 8px;margin-bottom:10px}
+.card.alert{border-color:rgba(251,191,36,.38);background:linear-gradient(180deg,rgba(251,191,36,.10),rgba(18,27,40,.9))}
+.card-head{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.card-head .ico{font-size:16px}
+.card-head h3{font-size:15px;font-weight:700;margin:0;flex:1;min-width:0}
+.card-head h3 em{font-style:normal;color:var(--muted);font-weight:500;font-size:12.5px;margin-left:4px}
+.pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.pill.ok{color:#062c22;background:var(--ok)}
+.pill.wait{color:#3a2503;background:var(--wait)}
+.pill.bad{color:#3b0715;background:var(--bad)}
+.pill.idle{color:var(--muted);background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:8px 0;border-top:1px solid rgba(255,255,255,.055);font-size:13.5px}
+.rows li:first-child{border-top:0}
+.rows .k{color:var(--muted);flex:0 0 auto}
+.rows .v{text-align:right;font-weight:600;color:var(--text);min-width:0;word-break:keep-all}
+.rows .v.mint{color:var(--mint)}
+.rows .v.dim{color:var(--dim);font-weight:500}
+.card .note{font-size:12px;color:var(--dim);padding:2px 0 9px;line-height:1.5}
+.alert ul{margin:0;padding:0 0 8px 2px;list-style:none}
+.alert li{font-size:13px;color:#fde68a;padding:5px 0 5px 16px;position:relative;line-height:1.45}
+.alert li:before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--wait)}
+
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl:before{content:"";position:absolute;left:33px;top:8px;bottom:12px;width:1px;background:var(--line)}
+.tl li{display:flex;gap:12px;padding:9px 0;position:relative}
+.tl .when{width:56px;flex:0 0 56px;text-align:right;font-size:12px;color:var(--muted);font-weight:700;padding-top:1px}
+.tl .when b{display:block;color:var(--text);font-size:13px}
+.tl .dot{position:absolute;left:30px;top:15px;width:7px;height:7px;border-radius:50%;background:var(--line);border:2px solid var(--bg)}
+.tl li.today .dot{background:var(--mint);box-shadow:0 0 0 4px rgba(94,234,212,.15)}
+.tl li.soon .dot{background:var(--sky)}
+.tl .what{padding-left:12px;flex:1;min-width:0}
+.tl .what div{font-size:13.5px;font-weight:600;line-height:1.4}
+.tl .what div+div{font-weight:500;color:var(--muted);margin-top:2px}
+
+footer{margin:26px 4px 0;font-size:11.5px;color:var(--dim);line-height:1.6;text-align:center}
+footer b{color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><span class="dot"></span><h1>비서실 현황판</h1></div>
+  <div class="stamp"><b>11월 30일 (월)</b>20:09 업데이트
+    <button class="reload" type="button" onclick="location.reload()">새로고침</button>
+  </div>
+</header>
+<section class="hero"><div class="hero-main"><div class="k">오늘의 스레드 타래</div><div class="v">2<span>/4</span></div><div class="n">다음 20:49</div><div class="bar"><i style="width:50%"></i></div></div><div class="hero-grid"><div class="tile"><div class="v">3<small>/3</small></div><div class="k">일상글</div></div><div class="tile"><div class="v">0<small>건</small></div><div class="k">알리 리뷰 대기</div></div><div class="tile"><div class="v">+40<small>코인</small></div><div class="k">오늘 출석</div></div><div class="tile"><div class="v">완료</div><div class="k">메일 정리</div></div></div></section>
+<article class="card alert"><div class="card-head"><span class="ico">⚠️</span><h3>확인 필요</h3><span class="pill wait">확인</span></div><ul><li>무신사 응모 결과가 봇 차단으로 막혀 확인하지 못했습니다 — 다음 점검에서 재시도</li><li>SSG 응모 결과 확인에 본인인증이 필요해 중단했습니다 — 직접 인증이 필요합니다</li><li>SSG 11/30 발표분이 아직 게시되지 않았습니다 — 재확인 대기</li></ul></article>
+<h2 class="sec">채널 상태</h2>
+<article class="card"><div class="card-head"><span class="ico">🧵</span><h3>스레드<em>@ddosa_sensei</em></h3><span class="pill ok">진행 중</span></div><ul class="rows"><li><span class="k">타래 발행</span><span class="v ">2/4 · 다음 20:49</span></li><li><span class="k">최근 발행</span><span class="v ">14:10</span></li><li><span class="k">일상글</span><span class="v ">3/3 · 09:41 · 16:51 · 19:40</span></li><li><span class="k">댓글 점검</span><span class="v ">2회차 확인 16:05 · 독자 0건 · 대댓글 0건</span></li></ul><div class="note">파트너스 타래는 4단 + 링크 댓글, 일상글은 광고 없는 1인칭 글입니다.</div></article><article class="card"><div class="card-head"><span class="ico">🔗</span><h3>리틀리 골드박스<em>litt.ly</em></h3><span class="pill ok">완료</span></div><ul class="rows"><li><span class="k">오늘 교체</span><span class="v ">6종</span></li><li><span class="k">공개 페이지</span><span class="v ">반영 확인</span></li></ul><div class="note">매일 07:10 쿠팡 골드박스 리셋 직후 추천 블록을 새로 채웁니다.</div></article><article class="card"><div class="card-head"><span class="ico">🛒</span><h3>쇼핑 · 리뷰 · 출석<em>매일 09:15</em></h3><span class="pill ok">완료</span></div><ul class="rows"><li><span class="k">알리 리뷰 대기</span><span class="v ">0건 · 완료</span></li><li><span class="k">알리 출석</span><span class="v ">+40 코인 · 20일 연속</span></li><li><span class="k">네이버페이 적립</span><span class="v ">+15원</span></li><li><span class="k">11번가 · 무신사</span><span class="v ">앱 전용 · 웹 미실행</span></li></ul><div class="note">리뷰는 사진 첨부까지 확인하고 등록하며, 대기 0건이면 조용히 종료합니다.</div></article><article class="card"><div class="card-head"><span class="ico">🎁</span><h3>체험단 당첨 추적<em>네이버 · 무신사 · SSG · 11번가</em></h3><span class="pill wait">확인 필요</span></div><ul class="rows"><li><span class="k">네이버 대기</span><span class="v ">5건</span></li><li><span class="k">SSG 대기</span><span class="v ">4건</span></li><li><span class="k">무신사 응모</span><span class="v ">13건 결과 확인 대기</span></li><li><span class="k">확인된 당첨</span><span class="v ">0건</span></li><li><span class="k">최근 점검</span><span class="v ">11/30 10:18</span></li></ul><div class="note">발표일이 지난 응모만 결과를 확인하고, 당첨 시 후기 작성까지 이어집니다.</div></article><article class="card"><div class="card-head"><span class="ico">🎟️</span><h3>네이버 예약 쿠폰<em>월 · 목 10:00</em></h3><span class="pill ok">완료</span></div><ul class="rows"><li><span class="k">11/30 회차</span><span class="v ">3장 발급 · 50% 소진</span></li><li><span class="k">다음 회차</span><span class="v ">12/03 10:00</span></li><li><span class="k">남은 회차</span><span class="v ">6회</span></li></ul><div class="note">50% 선착순은 수 초 만에 마감됩니다. 정각 클릭으로 3종 쿠폰까지 확보합니다.</div></article><article class="card"><div class="card-head"><span class="ico">📬</span><h3>메일함 정리<em>매일 08:30</em></h3><span class="pill ok">완료</span></div><ul class="rows"><li><span class="k">프로모션 보관</span><span class="v ">1건</span></li><li><span class="k">프로모션 잔여</span><span class="v ">0건</span></li><li><span class="k">피싱 · 보안 이상</span><span class="v ">0건</span></li></ul><div class="note">광고·프로모션만 보관 처리하고, 결제·보안 메일은 건드리지 않습니다. 계정 주소는 표시하지 않습니다.</div></article>
+<h2 class="sec">다가오는 일정</h2>
+<ol class="tl"><li class="today"><div class="when"><b>오늘</b>월</div><span class="dot"></span><div class="what"><div>스레드 타래 20:49 · 22:57</div><div>SSG 체험단 발표 · 결과 확인 대기</div></div></li><li class="soon"><div class="when"><b>내일</b>화</div><span class="dot"></span><div class="what"><div>SSG 체험단 발표</div><div>무신사 응모 결과 재확인</div></div></li><li class="later"><div class="when"><b>12.02</b>수</div><span class="dot"></span><div class="what"><div>네이버 체험단 발표 3건</div><div>SSG 체험단 발표</div></div></li><li class="later"><div class="when"><b>12.03</b>목</div><span class="dot"></span><div class="what"><div>네이버 체험단 발표 1건</div><div>SSG 체험단 발표</div><div>네이버 예약 50% 쿠폰 10:00</div></div></li><li class="later"><div class="when"><b>12.07</b>월</div><span class="dot"></span><div class="what"><div>네이버 체험단 발표 1건</div><div>네이버 예약 50% 쿠폰 10:00</div></div></li><li class="later"><div class="when"><b>12.10</b>목</div><span class="dot"></span><div class="what"><div>네이버 예약 50% 쿠폰 10:00</div></div></li><li class="later"><div class="when"><b>12.14</b>월</div><span class="dot"></span><div class="what"><div>네이버 예약 50% 쿠폰 10:00</div></div></li><li class="later"><div class="when"><b>12.17</b>목</div><span class="dot"></span><div class="what"><div>네이버 예약 50% 쿠폰 10:00</div></div></li></ol>
+<footer>
+  <b>상태와 숫자만 표시합니다.</b><br>
+  이름 · 메일 주소 · 계정 ID · 연락처 · 주소 · 주문번호는 담지 않습니다.<br>
+  기록에서 자동 생성 · 2026-11-30 20:09 KST
+</footer>
+</div>
+</body>
+</html>
