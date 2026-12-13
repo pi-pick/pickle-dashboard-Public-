@@ -129,11 +129,12 @@ details[open] .chev{transform:rotate(-135deg);margin-bottom:-3px}
 
 /* 타임라인 */
 .tl{list-style:none;margin:6px 0 0;padding:0;position:relative}
-.tl:before{content:"";position:absolute;left:56px;top:14px;bottom:12px;width:1px;background:var(--line)}
-.tl li{display:grid;grid-template-columns:40px 16px minmax(0,1fr);column-gap:6px;align-items:start;
+.tl:before{content:"";position:absolute;left:66px;top:14px;bottom:12px;width:1px;background:var(--line)}
+.tl li{display:grid;grid-template-columns:52px 14px minmax(0,1fr);column-gap:8px;align-items:start;
   padding:8px 0;position:relative}
-.tl .when{text-align:right;font-size:10.5px;color:var(--dim);font-weight:700;padding-top:2px;line-height:1.25}
-.tl .when b{display:block;color:var(--text);font-size:11.5px}
+.tl .when{text-align:right;font-size:10.5px;color:var(--dim);font-weight:700;padding-top:2px;
+  line-height:1.25;white-space:nowrap}
+.tl .when b{display:block;color:var(--text);font-size:11.5px;white-space:nowrap}
 .tl .dot{justify-self:center;margin-top:5px;width:7px;height:7px;border-radius:50%;background:#31415a;
   box-shadow:0 0 0 3px var(--bg)}
 .tl li.today .dot{background:var(--mint);box-shadow:0 0 0 3px rgba(94,234,212,.16)}
@@ -158,7 +159,7 @@ footer b{color:var(--muted);font-weight:600}
 <div class="wrap">
 <header class="top">
   <div class="brand"><span class="dot"></span><h1>비서실 현황판</h1></div>
-  <div class="stamp"><b>12월 14일 (월)</b>04:43 업데이트
+  <div class="stamp"><b>12월 14일 (월)</b>04:50 업데이트
     <button class="reload" type="button" onclick="location.reload()">새로고침</button>
   </div>
 </header>
@@ -175,7 +176,7 @@ footer b{color:var(--muted);font-weight:600}
 <footer>
   <b>상태와 숫자만 표시합니다.</b><br>
   이름 · 메일 주소 · 계정 ID · 연락처 · 주소 · 주문번호는 담지 않습니다.<br>
-  기록에서 자동 생성 · 2026-12-14 04:43 KST
+  기록에서 자동 생성 · 2026-12-14 04:50 KST
 </footer>
 </div>
 <script>
